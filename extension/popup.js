@@ -51,7 +51,7 @@ async function apiFetch(path, options = {}) {
   return resp.json();
 }
 
-// --- Settings panel -------------------------------------------------------
+//setting panel
 
 async function populateDefaultRepoOptions(selectedValue) {
   const select = $('defaultRepoSelect');
@@ -114,7 +114,7 @@ $('saveSettings').addEventListener('click', async () => {
   $('settingsPanel').classList.add('hidden');
 });
 
-// --- GitHub OAuth ----------------------------------------------------------
+//Github Oauth
 
 async function refreshAuthUI() {
   const auth = await getAuth();
@@ -165,7 +165,7 @@ $('connectGithub').addEventListener('click', async () => {
   }
 });
 
-// --- Capture problem from the active tab -----------------------------------
+// Capture problem from the active tab 
 
 let captured = null;
 
@@ -199,7 +199,16 @@ $('captureBtn').addEventListener('click', async () => {
       throw new Error('Open a LeetCode problem page first.');
     }
 
-    const response = await chrome.tabs.sendMessage(tab.id, { type: 'SCRAPE_PROBLEM' });
+    let response;
+    try {
+      response = await chrome.tabs.sendMessage(tab.id, { type: 'SCRAPE_PROBLEM' });
+    } catch (e) {
+      if (e.message.includes('Receiving end does not exist') || e.message.includes('Could not establish connection')) {
+        throw new Error('Please reload the LeetCode tab and try again.');
+      }
+      throw e;
+    }
+    
     if (!response?.ok) {
       throw new Error(response?.error || 'Could not read the page. Try reloading the LeetCode tab.');
     }
@@ -217,7 +226,7 @@ $('captureBtn').addEventListener('click', async () => {
   }
 });
 
-// --- Solve (calls the agent crew on the backend) ----------------------------
+//Solve 
 
 $('solveBtn').addEventListener('click', async () => {
   try {
@@ -259,7 +268,7 @@ $('solveBtn').addEventListener('click', async () => {
   }
 });
 
-// --- Repo listing + upload ---------------------------------------------------
+//Repo listing + upload 
 
 async function loadRepos() {
   try {
@@ -303,8 +312,7 @@ $('uploadBtn').addEventListener('click', async () => {
   }
 });
 
-// --- Init --------------------------------------------------------------------
-
+// Init
 (async function init() {
   await initSettingsUI();
   await refreshAuthUI();

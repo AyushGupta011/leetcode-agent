@@ -1,4 +1,4 @@
-// Service worker. Two jobs:
+// 2 jobs
 //   1. Manual mode: badge the icon when content.js auto-captures an Accepted
 //      submission, so the user knows to open the popup.
 //   2. Auto mode (if enabled in settings): run the FULL pipeline itself -

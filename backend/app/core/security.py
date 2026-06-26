@@ -7,9 +7,8 @@ from jose import JWTError, jwt
 from app.core.config import settings
 
 
-# ---------------------------------------------------------------------------
+
 # JWT (used for the extension <-> backend session, NOT the GitHub token)
-# ---------------------------------------------------------------------------
 
 def create_access_token(subject: str, expires_minutes: Optional[int] = None) -> str:
     expire_minutes = expires_minutes or settings.JWT_EXPIRE_MINUTES
@@ -26,9 +25,8 @@ def decode_access_token(token: str) -> Optional[str]:
         return None
 
 
-# ---------------------------------------------------------------------------
 # Fernet encryption for GitHub access tokens stored in the DB.
-# ---------------------------------------------------------------------------
+
 
 def _get_fernet() -> Fernet:
     key = settings.FERNET_KEY

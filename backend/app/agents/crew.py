@@ -4,14 +4,38 @@ Three-agent crew that turns (problem + user's own code) into:
   2. an optimized, interview-clean solution in the user's preferred code language
   3. an interview guide (clarifying questions, narration, follow-ups, complexity)
      written in the user's preferred explanation language (English/Hindi/Hinglish).
-
-Non-deterministic (LLM) work stops here. GitHub upload is a separate,
-deterministic step handled in app/infrastructure/github_client.py.
 """
 from __future__ import annotations
 
+import os
+
+# Disable CrewAI and LiteLLM telemetry to prevent crashes on restricted networks
+os.environ['CREWAI_DISABLE_TELEMETRY'] = 'true'
+os.environ['DISABLE_CREWAI_TELEMETRY'] = 'true'
+os.environ['OTEL_SDK_DISABLED'] = 'true'
+
 import json
 import re
+
+import litellm
+
+_original_completion = litellm.completion
+_original_acompletion = litellm.acompletion
+
+def _patched_completion(*args, **kwargs):
+    if "messages" in kwargs:
+        for msg in kwargs["messages"]:
+            msg.pop("cache_breakpoint", None)
+    return _original_completion(*args, **kwargs)
+
+async def _patched_acompletion(*args, **kwargs):
+    if "messages" in kwargs:
+        for msg in kwargs["messages"]:
+            msg.pop("cache_breakpoint", None)
+    return await _original_acompletion(*args, **kwargs)
+
+litellm.completion = _patched_completion
+litellm.acompletion = _patched_acompletion
 
 from crewai import Agent, Crew, LLM, Process, Task
 

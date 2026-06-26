@@ -62,21 +62,29 @@ function getDescription() {
   return panel ? panel.innerText.trim() : '';
 }
 
-// Monaco virtualizes rendered lines as absolutely-positioned .view-line
-// elements, so we sort by their CSS "top" offset to reconstruct real order.
 function getEditorCode() {
-  const editor = document.querySelector('.monaco-editor');
-  if (!editor) return null;
-  const lines = Array.from(editor.querySelectorAll('.view-lines .view-line'));
-  if (lines.length === 0) return null;
-
-  const withTop = lines.map((el) => {
-    const style = el.getAttribute('style') || '';
-    const match = style.match(/top:\s*(-?\d+(?:\.\d+)?)px/);
-    return { top: match ? parseFloat(match[1]) : 0, text: el.textContent };
-  });
-  withTop.sort((a, b) => a.top - b.top);
-  return withTop.map((l) => l.text).join('\n');
+  const editors = Array.from(document.querySelectorAll('.monaco-editor'));
+  if (editors.length === 0) return null;
+  
+  let bestCode = null;
+  let maxLines = -1;
+  
+  // Find the editor with the most lines (the main code editor is usually the largest,
+  // whereas testcase editors are much smaller).
+  for (const editor of editors) {
+    const lines = Array.from(editor.querySelectorAll('.view-lines .view-line'));
+    if (lines.length > maxLines) {
+      maxLines = lines.length;
+      const withTop = lines.map((el) => {
+        const style = el.getAttribute('style') || '';
+        const match = style.match(/top:\s*(-?\d+(?:\.\d+)?)px/);
+        return { top: match ? parseFloat(match[1]) : 0, text: el.textContent };
+      });
+      withTop.sort((a, b) => a.top - b.top);
+      bestCode = withTop.map((l) => l.text).join('\n');
+    }
+  }
+  return bestCode;
 }
 
 const KNOWN_LANGUAGES = [
@@ -85,25 +93,42 @@ const KNOWN_LANGUAGES = [
   'ruby', 'scala', 'rust', 'racket', 'erlang', 'elixir',
 ];
 
-function getSelectedLanguage() {
-  const buttons = Array.from(document.querySelectorAll('button, span, div'))
-    .filter((el) => el.children.length === 0)
-    .map((el) => el.textContent.trim());
-  for (const text of buttons) {
-    if (KNOWN_LANGUAGES.includes(text.toLowerCase())) return text;
+function getSelectedLanguage(code) {
+  // Scrape UI: Find the first element that exactly matches a known language name.
+  // The selected language button usually appears in the DOM before the dropdown options.
+  const candidates = Array.from(document.querySelectorAll('button, div[role="button"], a, span[class*="text"], div[class*="text"]'))
+    .map(el => el.textContent.trim().toLowerCase());
+  
+  const knownSet = new Set(KNOWN_LANGUAGES);
+  for (const c of candidates) {
+    if (knownSet.has(c)) return c;
   }
+  
+  // Fallback: guess from the code itself if UI scraping fails
+  if (!code) return null;
+  // Monaco editor often uses non-breaking spaces (\xA0) for spacing/indentation.
+  const text = code.replace(/\u00A0/g, ' ');
+  
+  if (text.includes('class Solution:') || text.includes('def ')) return 'python3';
+  if (text.includes('#include ') || (text.includes('class Solution') && text.includes('public:'))) return 'cpp';
+  if (text.includes('public class ') || (text.includes('class Solution') && text.includes('public'))) return 'java';
+  if (text.includes('impl Solution') || text.includes('pub fn ')) return 'rust';
+  if (text.includes('func ')) return 'golang';
+  if (text.includes('/**\n * @param {') || text.includes('var ') || text.includes('let ') || text.includes('const ')) return 'javascript';
+  
   return null; // user can fill this in manually in the popup
 }
 
 function scrapeProblem() {
+  const code = getEditorCode();
   return {
     slug: getSlugFromUrl(),
     title: getTitle(),
     difficulty: getDifficulty(),
     tags: getTags(),
     description: getDescription(),
-    user_code: getEditorCode(),
-    user_code_language: getSelectedLanguage(),
+    user_code: code,
+    user_code_language: getSelectedLanguage(code),
     url: window.location.href,
   };
 }
@@ -119,13 +144,44 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   // Returning nothing (undefined) tells Chrome this listener answered synchronously.
 });
 
-// ---------------------------------------------------------------------------
-// Auto-detect a successful ("Accepted") submission and capture automatically,
-// instead of requiring the user to click "Capture" by hand every time.
-// ---------------------------------------------------------------------------
+// auto detect Accepted submissions and send them to background.js for processing
 
 let lastAutoCapturedSlug = null;
 let lastAutoCapturedAt = 0;
+let isWaitingForSubmission = false;
+
+// Listen for clicks on the Submit button to avoid false positives 
+// from old "Accepted" text on the screen.
+// We use true (capture phase) because React might stop propagation!
+document.addEventListener('click', (e) => {
+  let el = e.target;
+  let isSubmit = false;
+  
+  while (el && el !== document) {
+    const text = (el.textContent || '').toLowerCase();
+    const locator = el.getAttribute ? el.getAttribute('data-e2e-locator') : '';
+    
+    // Check if it's the submit button. We use includes() to be safe.
+    if ((el.tagName === 'BUTTON' && text.includes('submit')) || locator === 'console-submit-button') {
+      isSubmit = true;
+      break;
+    }
+    el = el.parentNode;
+  }
+
+  if (isSubmit) {
+    isWaitingForSubmission = true;
+    setTimeout(() => { isWaitingForSubmission = false; }, 60000);
+  }
+}, true);
+
+// Also catch the Ctrl+Enter / Cmd+Enter keyboard shortcut for Submit!
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    isWaitingForSubmission = true;
+    setTimeout(() => { isWaitingForSubmission = false; }, 60000);
+  }
+}, true);
 
 function findAcceptedResultText() {
   // LeetCode renders the verdict inside an element tagged with this locator
@@ -141,17 +197,19 @@ function findAcceptedResultText() {
 }
 
 function tryAutoCapture() {
+  if (!isWaitingForSubmission) return;
+
   const verdict = findAcceptedResultText();
   if (verdict !== 'Accepted') return;
 
   const slug = getSlugFromUrl();
   const now = Date.now();
   // Debounce: don't re-fire for the same problem within 5s of the last capture
-  // (MutationObserver can fire many times for the same DOM update).
   if (slug === lastAutoCapturedSlug && now - lastAutoCapturedAt < 5000) return;
 
   lastAutoCapturedSlug = slug;
   lastAutoCapturedAt = now;
+  isWaitingForSubmission = false; // consumed the successful submission
 
   const data = scrapeProblem();
   if (!data.user_code) return; // don't save an empty/garbage capture
