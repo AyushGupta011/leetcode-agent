@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LeetCode Interview Agent</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>LeetCode Interview Agent</h1>
+    <button id="settingsToggle" title="Settings">⚙</button>
+  </header>
+
+  <section id="settingsPanel" class="hidden">
+    <label>Backend URL
+      <input id="backendUrl" type="text" placeholder="http://localhost:8000" />
+    </label>
+    <label>Explanation language
+      <select id="explanationLanguage">
+        <option value="english">English</option>
+        <option value="hindi">Hindi</option>
+        <option value="hinglish">Hinglish</option>
+      </select>
+    </label>
+    <label class="checkbox-row">
+      <input id="autoMode" type="checkbox" />
+      Auto-generate &amp; upload as soon as a submission is Accepted (no manual steps)
+    </label>
+    <label>Default repo for auto-upload
+      <select id="defaultRepoSelect">
+        <option value="">Connect GitHub first</option>
+      </select>
+    </label>
+    <button id="saveSettings">Save settings</button>
+  </section>
+
+  <section id="authSection">
+    <div id="authStatus">Not connected to GitHub</div>
+    <button id="connectGithub">Connect GitHub</button>
+  </section>
+
+  <section id="captureSection">
+    <button id="captureBtn">1. Capture problem from this tab</button>
+
+    <div id="captureResult" class="hidden">
+      <label>Title
+        <input id="fieldTitle" type="text" />
+      </label>
+      <label>Slug
+        <input id="fieldSlug" type="text" />
+      </label>
+      <label>Your code's language
+        <input id="fieldLanguage" type="text" placeholder="e.g. python, java, cpp" />
+      </label>
+      <label>Your code (editable)
+        <textarea id="fieldCode" rows="8"></textarea>
+      </label>
+    </div>
+
+    <button id="solveBtn" class="hidden">2. Generate optimized solution + guide</button>
+  </section>
+
+  <section id="resultSection" class="hidden">
+    <h2>Result</h2>
+    <details>
+      <summary>Analysis</summary>
+      <pre id="resultAnalysis"></pre>
+    </details>
+    <details open>
+      <summary>Optimized code</summary>
+      <pre id="resultCode"></pre>
+    </details>
+    <details>
+      <summary>Interview guide</summary>
+      <pre id="resultGuide"></pre>
+    </details>
+
+    <label>Choose a repo
+      <select id="repoSelect"></select>
+    </label>
+    <label>Folder path in repo
+      <input id="folderPath" type="text" />
+    </label>
+    <button id="uploadBtn">3. Upload to GitHub</button>
+  </section>
+
+  <div id="statusBar"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

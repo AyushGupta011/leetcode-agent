@@ -1,0 +1,52 @@
+# --- Secrets / env ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+venv/
+venv_clean/
+.venv/
+env/
+ENV/
+myenv/
+
+# --- Database ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Logs ---
+*.log
+
+# --- Chrome extension ---
+*.crx
+*.pem
+extension/.web-extension-id
+
+# --- Node (if any tooling added later) ---
+node_modules/
+
+# --- IDE / editor ---
+.vscode/
+.idea/
+*.swp
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Misc ---
+*.zip
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

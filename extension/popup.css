@@ -1,0 +1,116 @@
+body {
+  width: 360px;
+  font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 13px;
+  margin: 0;
+  padding: 10px 12px 16px;
+  color: #1a1a1a;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-size: 15px;
+  margin: 0;
+}
+
+h2 {
+  font-size: 13px;
+  margin: 12px 0 4px;
+}
+
+section {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  color: #555;
+  margin: 6px 0 2px;
+}
+
+input[type="text"], select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 6px;
+  font-size: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+textarea {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 8px;
+  font-size: 12px;
+  border: none;
+  border-radius: 5px;
+  background: #1a1a2e;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2a2a4e;
+}
+
+#settingsToggle {
+  width: auto;
+  background: transparent;
+  color: #333;
+  font-size: 16px;
+  padding: 2px 6px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+pre {
+  background: #f6f6f6;
+  padding: 6px;
+  border-radius: 4px;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 11px;
+}
+
+#statusBar {
+  font-size: 11px;
+  color: #555;
+  min-height: 16px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11px;
+  color: #555;
+  margin: 8px 0;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: auto;
+  margin: 2px 0 0;
+}
+
+#authStatus {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
