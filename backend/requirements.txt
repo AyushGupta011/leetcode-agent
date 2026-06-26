@@ -1,0 +1,16 @@
+fastapi==0.138.0
+uvicorn[standard]==0.49.0
+pydantic==2.12.5
+pydantic-settings==2.10.1
+sqlalchemy==2.0.51
+PyGithub==2.9.1
+python-jose[cryptography]==3.5.0
+cryptography==49.0.0
+Authlib==1.7.2
+httpx==0.28.1
+crewai==1.14.7
+litellm==1.89.3
+
+# Use psycopg2-binary instead of the default sqlite driver if you switch
+# DATABASE_URL to Postgres in .env:
+# psycopg2-binary==2.9.10
